@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "arta-flags"
-version = "0.1.0"
+version = "1.0.1"
 description = "Turns features of any ARTA project on and off."
 authors = ["Ariel Menezes <69123486+ArielMAJ@users.noreply.github.com>"]
 readme = "README.md"
