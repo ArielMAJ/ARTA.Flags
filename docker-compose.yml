@@ -1,0 +1,22 @@
+services:
+  flags:
+    build:
+      context: ./
+      dockerfile: ./Dockerfile
+    env_file:
+      - .env.docker
+    ports:
+      - "${FLAGS_PORT:-3007}:3000"
+
+  flags-db:
+    image: postgres:16.3
+    restart: always
+    env_file:
+      - .env.docker
+    ports:
+      - "${FLAGS_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
