@@ -6,7 +6,7 @@ import os
 
 from sqlalchemy import URL, AsyncAdaptedQueuePool, NullPool
 
-from src.config.projects import Project, read_projects
+from src.config.projects import Project, read_admin_keys, read_projects
 
 
 class DatabaseConfig:
@@ -79,6 +79,8 @@ class Config:
     DATABASE: DatabaseConfig = DatabaseConfig()
 
     PROJECTS: list[Project] = read_projects(os.getenv("PROJECTS", ""))
+    ADMIN_KEYS_SHA256 = read_admin_keys(os.getenv("ADMIN_KEYS_SHA256", ""))
+    """Of who takes care of all the projects, such as ARTA.Backoffice"""
 
 
 class TestConfig(Config):
