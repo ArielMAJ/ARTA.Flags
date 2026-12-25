@@ -57,7 +57,7 @@ A usual way to release something is `users` with the team, then 5, 25 and 50 per
 
 ## Projects and security
 
-A project only exists here when it is in the setting `PROJECTS`. No request can register one.
+A project only exists here when someone registered it. Only who takes care of all of them can do it with a request, as said below. In the settings:
 
 1. `make key` makes a random key and its hash.
 2. Add `{"id": "my-app", "keys_sha256": ["the hash"]}` to `PROJECTS`, and deploy.
@@ -70,6 +70,20 @@ To change a key, add the hash of the new one next to the old, change it in the p
 - Who tries wrong keys waits after 20 in a minute, and large requests are refused before being read.
 - The log has no keys and no users.
 - On Vercel there is another door before this one, described below.
+
+## One place for all the projects
+
+`ADMIN_KEYS_SHA256` has the hashes of the keys of who takes care of all the projects, such as ARTA.Backoffice. `make key` makes one too. With one of these keys:
+
+| Request | What it does |
+| --- | --- |
+| `GET /projects` | All of them, with their keys and how many flags they have |
+| `POST /projects` | Registers one, without a deploy: `{"id": "my-app", "by": "Ada"}`. Answers its key, which can't be seen again |
+| `POST /projects/{id}/keys` | Another key, to change it without stopping the project |
+| `POST /projects/{id}/keys/{key}/revoke` | The next request with it is refused |
+| Any of the requests above, with `X-PROJECT: my-app` | The same that the project itself could do |
+
+A project that sends `X-PROJECT` is still itself. The projects in `PROJECTS` work without the database, and their keys there can only be taken away in the settings.
 
 ## Run it
 
