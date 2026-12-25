@@ -31,14 +31,20 @@ def settings(monkeypatch):
     monkeypatch.setattr(rate_limits.WRONG_KEYS, "_windows", {})
 
 
+@pytest.fixture(scope="session")
+async def app():
+    """One for all the tests, as each app connects to the database by itself."""
+    return get_app()
+
+
 @pytest.fixture
-async def client():
+async def client(app):
     engine = create_async_engine(Config.DATABASE.DB_URL, poolclass=NullPool)
     async with engine.begin() as connection:
         await connection.execute(delete(FlagChangeModel))
     await engine.dispose()
     async with AsyncClient(
-        transport=ASGITransport(app=get_app()),
+        transport=ASGITransport(app=app),
         base_url="http://test",
         headers={"API-KEY": KEY},
     ) as client:
