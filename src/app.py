@@ -16,8 +16,10 @@ logger.configure(**logger_config())
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("starting up")
-    if not Config.PROJECTS:
-        logger.error("PROJECTS is missing, so nobody can use the flags")
+    if not Config.PROJECTS and not Config.ADMIN_KEYS_SHA256:
+        logger.error(
+            "PROJECTS and ADMIN_KEYS_SHA256 are missing, so nobody can use the flags"
+        )
     yield
     logger.info("shutting down")
 

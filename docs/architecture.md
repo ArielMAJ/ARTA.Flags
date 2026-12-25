@@ -11,6 +11,7 @@ Any project can use it. [EdgeSimPy.WEB](https://github.com/ArielMAJ/EdgeSimPy.WE
 flowchart LR
     project["Server of a project"] -->|"what is on for this person?"| flags["ARTA.Flags<br/><i>FastAPI, this repository</i>"]
     project -->|"an admin changed this flag"| flags
+    backoffice["ARTA.Backoffice"] -->|"the key of who takes care of all"| flags
     flags --> database[("PostgreSQL")]
 ```
 
@@ -24,6 +25,7 @@ flowchart TD
     size --> dependencies["dependencies, rate_limits<br/><i>which project has this key</i>"]
     dependencies --> evaluation["entrypoints/evaluation<br/><i>OpenFeature protocol (OFREP)</i>"]
     dependencies --> flag["entrypoints/flag<br/><i>list, change, history</i>"]
+    dependencies --> projects["entrypoints/projects<br/><i>register, change keys</i>"] --> projectservice["ProjectService"] --> database
     evaluation --> service["FlagService"]
     flag --> service
     service --> rollout["rollout<br/><i>who a flag is on for</i>"]
