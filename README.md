@@ -4,6 +4,8 @@ Turns features of any ARTA project on and off, without a new deploy, and remembe
 
 Only the services of a project call it, each project with its own key. What each flag means, its name for people and who can change it stay in the project.
 
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
+
 ## Flags
 
 A flag belongs to one project, the one of the key that is used. Its identity is the project and the key together, so `emails` of one project has nothing to do with `emails` of another.
