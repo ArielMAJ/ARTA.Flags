@@ -16,6 +16,7 @@ A flag belongs to one project, the one of the key that is used. Its identity is 
 | `POST /ofrep/v1/evaluate/flags/{key}` | The same, for one flag |
 | `GET /flags` | The rules of each flag |
 | `PUT /flags/{key}` | Replaces the rules of a flag, which doesn't have to exist before |
+| `DELETE /flags/{key}` | Forgets a flag and its history, so it is off again |
 | `GET /flags/{key}/changes` | How it was after each of the last 20 changes, who did it and when |
 | `GET /health` | Answers when the service is running |
 
@@ -53,7 +54,7 @@ Each person has a fixed place in each flag, from a hash of the project, the flag
 
 `targetingKey` can be anything that doesn't change for a person, such as a number or an email, as long as the project always uses the same.
 
-A usual way to release something is `users` with the team, then 5, 25 and 50 percent while nothing breaks, and then `everyone`. After that, remove the flag from the code of the project, unless it is there to turn something off in an emergency.
+A usual way to release something is `users` with the team, then 5, 25 and 50 percent while nothing breaks, and then `everyone`. After that, remove the flag from the code of the project and then delete it here, unless it is there to turn something off in an emergency.
 
 ## Projects and security
 

@@ -96,6 +96,36 @@ async def test_projects_dont_see_each_other(client):
     assert (await client.get("/flags")).json()[0]["enabled"] is True
 
 
+async def test_a_deleted_flag_is_forgotten(client):
+    other = {"headers": {"API-KEY": OTHER_KEY}}
+    await change(client, True)
+    await change(client, False)
+    await change(client, True)
+    await change(client, True, key="another")
+    await change(client, True, **other)
+
+    assert (await client.delete("/flags/emails")).status_code == 204
+    assert [flag["key"] for flag in (await client.get("/flags")).json()] == ["another"]
+    assert (await client.get("/flags/emails/changes")).json() == []
+    assert await is_on(client, "ana") == {"another": True}
+    # The same name in another project is another flag
+    assert await is_on(client, "ana", **other) == {"emails": True}
+
+    assert (await client.delete("/flags/emails")).status_code == 404
+    await change(client, False)
+    assert len((await client.get("/flags/emails/changes")).json()) == 1
+
+
+async def test_nobody_deletes_what_is_of_another(client):
+    await change(client, True)
+    other = {"headers": {"API-KEY": OTHER_KEY}}
+    wrong = {"headers": {"API-KEY": "wrong"}}
+    assert (await client.delete("/flags/emails", **other)).status_code == 404
+    assert (await client.delete("/flags/emails", **wrong)).status_code == 401
+    assert (await client.delete("/flags/Emails")).status_code == 422
+    assert await is_on(client, "ana") == {"emails": True}
+
+
 async def test_only_projects_with_a_key(client):
     wrong = {"headers": {"API-KEY": "wrong"}}
     assert (await client.get("/flags", **wrong)).status_code == 401

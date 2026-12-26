@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path
 
+from src.exceptions.http_exceptions import NotFoundException
 from src.schemas.flag_schema import FlagChange, FlagState
 from src.services.flag_service import FlagService
 from src.utils.dependencies import CurrentProject
@@ -24,6 +25,13 @@ async def get_flags(project: CurrentProject):
 async def change_flag(project: CurrentProject, key: Key, change: FlagChange):
     """Replaces everything about a flag, which doesn't have to exist before."""
     return await FlagService.change(project.id, key, change)
+
+
+@router.delete("/flags/{key}", status_code=204)
+async def delete_flag(project: CurrentProject, key: Key) -> None:
+    """Forgets a flag and its history, so it is off again."""
+    if not await FlagService.delete(project.id, key):
+        raise NotFoundException()
 
 
 @router.get("/flags/{key}/changes", response_model=list[FlagState])

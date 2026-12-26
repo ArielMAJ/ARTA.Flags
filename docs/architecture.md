@@ -24,7 +24,7 @@ flowchart TD
     request(["Request"]) --> size["SizeLimitMiddleware"]
     size --> dependencies["dependencies, rate_limits<br/><i>which project has this key</i>"]
     dependencies --> evaluation["entrypoints/evaluation<br/><i>OpenFeature protocol (OFREP)</i>"]
-    dependencies --> flag["entrypoints/flag<br/><i>list, change, history</i>"]
+    dependencies --> flag["entrypoints/flag<br/><i>list, change, delete, history</i>"]
     dependencies --> projects["entrypoints/projects<br/><i>register, change keys</i>"] --> projectservice["ProjectService"] --> database
     evaluation --> service["FlagService"]
     flag --> service
@@ -57,7 +57,7 @@ raising the percentage only adds people.
 ## 4. Data
 
 There is one table, `flag_changes`. Each change is a new line, with who did it and when, and the last one of a flag is how
-it is now. So nothing is lost, and the history needs no other table.
+it is now. So the history needs no other table. Deleting a flag deletes all of its lines.
 
 ## 5. From a change to production
 
