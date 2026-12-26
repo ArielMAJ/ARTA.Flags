@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
 from fastapi_async_sqlalchemy import db
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text
 
 from src.database.models.flag_change_model import FlagChangeModel
 from src.schemas.evaluation_schema import Evaluation
@@ -43,11 +43,7 @@ class FlagService:
         cls, project: str, key: str, change: FlagChange
     ) -> FlagChangeModel:
         """Asking for how it already is changes nothing, not even who did it."""
-        # One at a time for each flag, until the end of the transaction
-        await db.session.execute(
-            text("SELECT pg_advisory_xact_lock(hashtext(:flag))"),
-            {"flag": f"{project}/{key}"},
-        )
+        await cls._wait_for_turn(project, key)
         changes = await cls.get_changes(project, key)
         rules = change.model_dump(exclude={"changed_by"})
         if changes and FlagRules.model_validate(changes[0]).model_dump() == rules:
@@ -58,6 +54,25 @@ class FlagService:
         db.session.add(created)
         await db.session.flush()
         return created
+
+    @classmethod
+    async def delete(cls, project: str, key: str) -> bool:
+        """Whether there was one. Its history goes too."""
+        await cls._wait_for_turn(project, key)
+        deleted = await db.session.scalars(
+            delete(FlagChangeModel)
+            .where(FlagChangeModel.project == project, FlagChangeModel.key == key)
+            .returning(FlagChangeModel.id)
+        )
+        return bool(deleted.all())
+
+    @staticmethod
+    async def _wait_for_turn(project: str, key: str) -> None:
+        """One at a time for each flag, until the end of the transaction."""
+        await db.session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext(:flag))"),
+            {"flag": f"{project}/{key}"},
+        )
 
     @classmethod
     async def evaluate(cls, project: str, user: str | None) -> list[Evaluation]:
