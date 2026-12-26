@@ -2,7 +2,11 @@ import asyncio
 from datetime import datetime
 
 import pytest
+from sqlalchemy import NullPool, insert, text
+from sqlalchemy.ext.asyncio import create_async_engine
 
+from src.config.env import Config
+from src.database.models.flag_change_model import FlagChangeModel
 from tests.conftest import OTHER_KEY
 
 pytestmark = pytest.mark.anyio
@@ -116,6 +120,35 @@ async def test_a_deleted_flag_is_forgotten(client):
     assert answer.status_code == 404
     await change(client, False)
     assert len((await client.get("/flags/emails/changes")).json()) == 1
+
+
+async def test_deleting_waits_for_a_change_being_saved(client):
+    await change(client, False)
+    engine = create_async_engine(Config.DATABASE.DB_URL, poolclass=NullPool)
+    async with engine.begin() as another:
+        await another.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext('app/emails'))")
+        )
+        await another.execute(
+            insert(FlagChangeModel).values(
+                project="app",
+                key="emails",
+                enabled=True,
+                rollout="everyone",
+                percentage=0,
+                users=[],
+                excluded_users=[],
+                changed_by="Bruno",
+            )
+        )
+        deleting = asyncio.create_task(client.delete("/flags/emails"))
+        done, _ = await asyncio.wait([deleting], timeout=0.5)
+    await engine.dispose()
+    answer = await deleting
+    assert not done
+    assert answer.status_code == 204
+    # Without waiting, the one being saved would stay
+    assert (await client.get("/flags/emails/changes")).json() == []
 
 
 async def test_nobody_deletes_what_is_of_another(client):
